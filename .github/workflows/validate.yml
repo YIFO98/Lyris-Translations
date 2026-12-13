@@ -1,0 +1,34 @@
+name: Validate Translation Pack (v2 Hashed)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    name: Format-2 Hash & Privacy Verification
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reject legacy v1 plaintext pack if reintroduced
+        run: |
+          if [ -e translations-pack.json ]; then
+            echo "ERROR: legacy plaintext translations-pack.json must not exist in this repository." >&2
+            exit 1
+          fi
+      - name: Verify translations-pack-v2.json has zero original lyric lines
+        run: python3 -I scripts/check-translations-pack.py translations-pack-v2.json
+      - name: Verify translations-meta.json matches translations-pack-v2.json
+        run: |
+          python3 - << 'PY'
+          import hashlib, json
+          raw = open("translations-pack-v2.json", "rb").read()
+          pack = json.loads(raw.decode("utf-8"))
+          meta = json.load(open("translations-meta.json", encoding="utf-8"))
+          assert meta["formatVersion"] == 2, meta
+          assert meta["count"] == len(pack["entries"]), (meta["count"], len(pack["entries"]))
+          assert meta["bytes"] == len(raw), (meta["bytes"], len(raw))
+          assert meta["sha256"] == hashlib.sha256(raw).hexdigest(), meta["sha256"]
+          print("META-CHECK OK:", meta)
+          PY
