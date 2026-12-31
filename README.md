@@ -10,7 +10,7 @@
 
 | 文件 | 说明 |
 |---|---|
-| `translations-pack-v2.json` | 格式第 2 版静态译文包（当前收录 155 首，38 位歌手，原句键全为 `h1:<16-hex>` 哈希） |
+| `translations-pack-v2.json` | 格式第 2 版静态译文包（当前收录 481 首，94 位歌手，原句键全为 `h1:<16-hex>` 哈希） |
 | `translations-meta.json` | 译文包版本、收录数、字节数与 SHA-256 校验元数据 |
 | `scripts/check-translations-pack.py` | 自动校验脚本：确保 `formatVersion == 2` 且所有键均为 `h1:` 哈希、不含歌词明文 |
 
